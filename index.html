@@ -1,1 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CancelaJá - Defesa Contra Assinaturas e Cobranças Indevidas</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="shield-alert" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-black tracking-tight text-white">Cancela<span class="text-indigo-400">Já</span></span>
+                    <span class="block text-[10px] text-slate-400 tracking-wider uppercase font-semibold">Central de Defesa do Consumidor</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
+                    <i data-lucide="database" class="w-3.5 h-3.5"></i> LocalStorage Ativo
+                </span>
+                <button onclick="scrollToAudit()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow-md shadow-indigo-600/20 flex items-center gap-1.5">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Cancelar Agora
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <main class="flex-1 max-w-6xl mx-auto px-4 py-8 w-full">
+        
+        <div class="relative bg-gradient-to-r from-slate-800 via-indigo-950 to-slate-800 border border-slate-700/60 rounded-3xl p-6 md:p-10 mb-8 overflow-hidden shadow-2xl">
+            <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="relative z-10 max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-medium mb-4">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i> Proteção contra Dark Patterns & Cobranças Indevidas
+                </div>
+                <h1 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight leading-tight mb-4">
+                    Cancele qualquer assinatura digital em minutos com o <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-300">CancelaJá.</span>
+                </h1>
+                <p class="text-slate-300 text-sm md:text-base mb-6 leading-relaxed">
+                    Armazene com segurança no seu próprio navegador todas as assinaturas indesejadas e gere notificações extrajudiciais consolidadas sob o Código de Defesa do Consumidor (CDC).
+                </p>
+
+                <!-- Key Metrics Badges -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-700/60 text-xs">
+                    <div class="flex items-center gap-2 text-slate-300">
+                        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Art. 49 & 42 do CDC</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-300">
+                        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Estorno em Dobro</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-300">
+                        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Histórico em LocalStorage</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Interactive Workspace Grid -->
+        <div id="auditSection" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
+
+            <!-- Left Form Column -->
+            <div class="lg:col-span-5 bg-slate-800/80 border border-slate-700/70 p-6 rounded-2xl shadow-xl backdrop-blur-sm">
+                <h2 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i> Cadastrar Assinatura
+                </h2>
+                <p class="text-xs text-slate-400 mb-5">Adicione uma cobrança para salvar localmente e gerar a notificação legal.</p>
+
+                <form id="cancelAuditForm" onsubmit="saveSubscription(event)" class="space-y-4">
+                    
+                    <!-- Form Input: Consumer Name -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Nome Completo do Titular</label>
+                        <input type="text" id="consumerName" required placeholder="Ex: Roberto Carlos Silva" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    </div>
+
+                    <!-- Form Input: Company/Service Name -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Nome da Empresa / Plataforma</label>
+                        <input type="text" id="serviceCompany" required placeholder="Ex: Streaming / Academia / App de Treino" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    </div>
+
+                    <!-- Form Input: Cost & Frequency -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Valor Cobrado (R$)</label>
+                            <input type="number" step="0.01" id="monthlyPrice" required placeholder="Ex: 59.90" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Frequência</label>
+                            <select id="billingCycle" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                <option value="12">Mensal</option>
+                                <option value="1">Anual (Cobrança Única)</option>
+                                <option value="4">Trimestral</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Form Input: Problem Category -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Motivo do Cancelamento / Abuso</label>
+                        <select id="abuseCategory" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                            <option value="Dificuldade proposital para cancelar (Dark Pattern)">Dificuldade proposital para cancelar (Dark Pattern)</option>
+                            <option value="Renovação automática sem aviso prévio">Renovação automática sem aviso prévio</option>
+                            <option value="Continuam cobrando após pedido de cancelamento">Continuam cobrando após pedido de cancelamento</option>
+                            <option value="Cobrança após período de teste / degustação grátis">Cobrança após período de teste / degustação grátis</option>
+                            <option value="Arrependimento nos primeiros 7 dias (Art. 49 CDC)">Arrependimento nos primeiros 7 dias (Art. 49 CDC)</option>
+                        </select>
+                    </div>
+
+                    <!-- Form Input: Payment Method -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Meio de Pagamento Utilizado</label>
+                        <select id="paymentMethod" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                            <option value="Cartão de Crédito">Cartão de Crédito</option>
+                            <option value="Pix Recorrente / Débito Automático">Pix Recorrente / Débito Automático</option>
+                            <option value="Boleto Bancário">Boleto Bancário</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-3 rounded-xl text-sm transition shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 mt-2">
+                        <i data-lucide="save" class="w-4 h-4"></i> Salvar e Gerar Notificação no CancelaJá
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Output Column -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Savings Impact Summary Card -->
+                <div class="bg-slate-800/80 border border-slate-700/70 p-6 rounded-2xl shadow-xl backdrop-blur-sm relative overflow-hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs uppercase tracking-wider font-bold text-slate-400">Economia Anual Acumulada</span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span class="text-3xl sm:text-4xl font-extrabold text-emerald-400" id="totalProjectedSavings">R$ 0,00</span>
+                                <span class="text-xs text-slate-400" id="subscriptionCountBadge">(0 salvas)</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="clearAllData()" class="text-xs text-red-400 hover:text-red-300 font-semibold flex items-center gap-1 border border-red-500/20 bg-red-500/10 px-3 py-2 rounded-xl transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Limpar Histórico
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stored Subscriptions List -->
+                    <div class="mt-4 pt-4 border-t border-slate-700/50">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Assinaturas Registradas no LocalStorage</h4>
+                        <div class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs" id="subscriptionsList">
+                            <!-- Items from LocalStorage will render here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generated Document Box -->
+                <div class="bg-slate-800/80 border border-slate-700/70 p-6 rounded-2xl shadow-xl backdrop-blur-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="file-text" class="w-5 h-5 text-indigo-400"></i>
+                            <h3 class="text-sm font-bold text-white">Notificação Legal Consolidada</h3>
+                        </div>
+                        <button onclick="copyDocumentToClipboard()" id="copyDocBtn" disabled class="opacity-50 cursor-not-allowed bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-1.5 rounded-lg border border-slate-600 flex items-center gap-1.5 transition font-medium">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Notificação
+                        </button>
+                    </div>
+
+                    <textarea id="documentOutput" readonly class="w-full min-h-[220px] p-4 text-xs font-mono bg-slate-950 border border-slate-800 rounded-xl text-slate-300 resize-none focus:outline-none focus:border-indigo-500/50 leading-relaxed" placeholder="Cadastre uma ou mais assinaturas acima para gerar a notificação legal consolidada salva no seu navegador..."></textarea>
+                    
+                    <div id="copySuccessAlert" class="hidden mt-3 p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-xl text-xs flex items-center gap-2">
+                        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Notificação copiada com sucesso! Escolha um dos canais oficiais abaixo para protocolar sua reclamação.</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Official Institutions & Channels Directory -->
+        <section class="border-t border-slate-800 pt-10">
+            <div class="mb-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs font-medium mb-2">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5"></i> Instâncias Oficiais de Defesa
+                </div>
+                <h2 class="text-2xl font-extrabold text-white tracking-tight">Onde Formalizar sua Reclamação</h2>
+                <p class="text-slate-400 text-xs sm:text-sm mt-1">Se a empresa não responder à Notificação em até 48h, cole o texto gerado diretamente nos órgãos abaixo para aplicação de sanções legais:</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                
+                <!-- Consumidor.gov.br -->
+                <div class="bg-slate-800/60 border border-slate-700/60 p-5 rounded-2xl flex flex-col justify-between hover:border-indigo-500/50 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-bold text-white text-sm flex items-center gap-2">
+                                <i data-lucide="globe" class="w-4 h-4 text-indigo-400"></i> Consumidor.gov.br
+                            </span>
+                            <span class="bg-indigo-500/10 text-indigo-300 text-[10px] px-2 py-0.5 rounded border border-indigo-500/20 font-semibold">Oficial Governamental</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                            Serviço público oficial monitorado pela SENACON/Ministério da Justiça. Possui índice de solução superior a 80% em até 10 dias úteis.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-700/50 flex items-center justify-between text-xs">
+                        <span class="text-slate-500 font-mono">www.consumidor.gov.br</span>
+                        <a href="https://www.consumidor.gov.br" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1">
+                            Acessar Site <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Procon Digital -->
+                <div class="bg-slate-800/60 border border-slate-700/60 p-5 rounded-2xl flex flex-col justify-between hover:border-indigo-500/50 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-bold text-white text-sm flex items-center gap-2">
+                                <i data-lucide="scale" class="w-4 h-4 text-emerald-400"></i> Procon Digital
+                            </span>
+                            <span class="bg-emerald-500/10 text-emerald-300 text-[10px] px-2 py-0.5 rounded border border-emerald-500/20 font-semibold">Órgão Estadual</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                            Abertura direta de processo administrativo com poder de multa às empresas por descumprimento do Código de Defesa do Consumidor.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-700/50 flex items-center justify-between text-xs">
+                        <span class="text-slate-500">Atendimento 151 / Online</span>
+                        <a href="https://www.procon.sp.gov.br" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1">
+                            Procon SP/BR <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Banco Central (Bacen) -->
+                <div class="bg-slate-800/60 border border-slate-700/60 p-5 rounded-2xl flex flex-col justify-between hover:border-indigo-500/50 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-bold text-white text-sm flex items-center gap-2">
+                                <i data-lucide="landmark" class="w-4 h-4 text-amber-400"></i> Banco Central (Bacen)
+                            </span>
+                            <span class="bg-amber-500/10 text-amber-300 text-[10px] px-2 py-0.5 rounded border border-amber-500/20 font-semibold">Bancos & Cartões</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                            Indicado para cobranças via Pix Recorrente, Débito Automático ou Cartão de Crédito com recusa de contestação pelo banco.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-700/50 flex items-center justify-between text-xs">
+                        <span class="text-slate-500 font-mono">bcb.gov.br/meubacen</span>
+                        <a href="https://www.bcb.gov.br" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1">
+                            Registrar no Bacen <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500 mt-12">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <p>© 2026 CancelaJá - Ferramenta Automática de Proteção do Consumidor com LocalStorage.</p>
+            <span class="text-slate-600">Alinhado com o Código de Defesa do Consumidor (Lei 8.078/90).</span>
+        </div>
+    </footer>
+
+    <!-- Logic JavaScript with LocalStorage -->
+    <script>
+        lucide.createIcons();
+
+        const STORAGE_KEY = 'cancelaja_subscriptions';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderStoredSubscriptions();
+        });
+
+        function scrollToAudit() {
+            document.getElementById('auditSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getStoredSubscriptions() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveSubscription(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('consumerName').value.trim();
+            const company = document.getElementById('serviceCompany').value.trim();
+            const price = parseFloat(document.getElementById('monthlyPrice').value) || 0;
+            const cycle = parseInt(document.getElementById('billingCycle').value);
+            const abuseCategory = document.getElementById('abuseCategory').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+
+            let annualCost = 0;
+            if (cycle === 12) annualCost = price * 12;
+            else if (cycle === 4) annualCost = price * 4;
+            else annualCost = price;
+
+            const newItem = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('pt-BR'),
+                name,
+                company,
+                price,
+                cycle,
+                annualCost,
+                abuseCategory,
+                paymentMethod
+            };
+
+            const subscriptions = getStoredSubscriptions();
+            subscriptions.push(newItem);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(subscriptions));
+
+            // Reset form fields
+            document.getElementById('serviceCompany').value = '';
+            document.getElementById('monthlyPrice').value = '';
+
+            renderStoredSubscriptions();
+        }
+
+        function removeSubscription(id) {
+            let subscriptions = getStoredSubscriptions();
+            subscriptions = subscriptions.filter(item => item.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(subscriptions));
+            renderStoredSubscriptions();
+        }
+
+        function clearAllData() {
+            if (confirm('Tem certeza de que deseja apagar todas as assinaturas registradas no CancelaJá?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderStoredSubscriptions();
+            }
+        }
+
+        function renderStoredSubscriptions() {
+            const subscriptions = getStoredSubscriptions();
+            const listContainer = document.getElementById('subscriptionsList');
+            const docOutput = document.getElementById('documentOutput');
+            const copyBtn = document.getElementById('copyDocBtn');
+
+            listContainer.innerHTML = '';
+
+            if (subscriptions.length === 0) {
+                listContainer.innerHTML = '<div class="text-slate-500 text-center py-3">Nenhuma assinatura cadastrada no CancelaJá.</div>';
+                document.getElementById('totalProjectedSavings').innerText = 'R$ 0,00';
+                document.getElementById('subscriptionCountBadge').innerText = '(0 salvas)';
+                docOutput.value = '';
+                copyBtn.disabled = true;
+                copyBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+
+            let totalAnnualSavings = 0;
+            let itemsText = '';
+
+            subscriptions.forEach((item, index) => {
+                totalAnnualSavings += item.annualCost;
+
+                // Render List Card
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900 border border-slate-700/60 p-3 rounded-xl flex justify-between items-center';
+                card.innerHTML = `
+                    <div>
+                        <span class="font-bold text-white block">${item.company} — R$ ${item.price.toFixed(2).replace('.', ',')}/mês</span>
+                        <span class="text-[11px] text-slate-400">Economia Anual: R$ ${item.annualCost.toFixed(2).replace('.', ',')} • ${item.abuseCategory}</span>
+                    </div>
+                    <button onclick="removeSubscription(${item.id})" class="text-slate-500 hover:text-red-400 p-1">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                `;
+                listContainer.appendChild(card);
+
+                // Build Text for Document
+                itemsText += `${index + 1}. EMPRESA/SERVIÇO: ${item.company}\n   VALOR: R$ ${item.price.toFixed(2).replace('.', ',')} | TIPO: ${item.paymentMethod}\n   MOTIVO: ${item.abuseCategory}\n\n`;
+            });
+
+            document.getElementById('totalProjectedSavings').innerText = `R$ ${totalAnnualSavings.toFixed(2).replace('.', ',')}`;
+            document.getElementById('subscriptionCountBadge').innerText = `(${subscriptions.length} salvas)`;
+
+            const firstItem = subscriptions[0];
+            const currentDate = new Date().toLocaleDateString('pt-BR');
+
+            const consolidatedNotice = `NOTIFICAÇÃO EXTRAJUDICIAL DE CANCELAMENTO DE ASSINATURAS E IMPUGNAÇÃO DE DÉBITOS (CANCELAJÁ)
+
+NOTIFICANTE: ${firstItem.name}
+DATA DA EMISSÃO: ${currentDate}
+
+Prezados Senhores Encarregados de Atendimento, Ouvidoria e Compliance,
+
+Por meio deste instrumento, venho NOTIFICAR FORMALMENTE o CANCELAMENTO IMEDIATO e definitivo das assinaturas e planos abaixo discriminados, registrados no sistema CancelaJá:
+
+RELAÇÃO DE ASSINATURAS E COBRANÇAS CONTESTADAS:
+${itemsText}
+FUNDAMENTAÇÃO JURÍDICA:
+1. Nos termos do Código de Defesa do Consumidor (CDC), o consumidor possui direito ao cancelamento facilitado e desprovido de barreiras (Art. 6º, IV e Art. 39, III).
+2. A manutenção não autorizada de débitos recorrentes ou a renovação sem consentimento gera a obrigação de devolução em dobro (Art. 42, Parágrafo Único do CDC).
+3. Solicito a confirmação do cancelamento de todas as autorizações de débito e cobrança em cartão de crédito no prazo de 48 horas.
+
+Atenciosamente,
+${firstItem.name}`;
+
+            docOutput.value = consolidatedNotice;
+
+            copyBtn.disabled = false;
+            copyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            copyBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+
+            lucide.createIcons();
+        }
+
+        function copyDocumentToClipboard() {
+            const textarea = document.getElementById('documentOutput');
+            if (!textarea.value) return;
+
+            textarea.select();
+            document.execCommand('copy');
+
+            const alertBox = document.getElementById('copySuccessAlert');
+            alertBox.classList.remove('hidden');
+
+            setTimeout(() => {
+                alertBox.classList.add('hidden');
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
+
 
